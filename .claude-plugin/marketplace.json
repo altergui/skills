@@ -60,7 +60,7 @@
       "name": "vocdoni-contributing",
       "source": "./plugins/vocdoni-contributing",
       "description": "Rules for what the agent posts on the git host: self-introduction, issue tracking, stacked PRs for epics, length and structure for PR/MR descriptions, issues and reviews, posting reviews as reviews, and resolving the review threads it addresses. Hooks apply them in every session and subagent, even as one step of a larger task.",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "category": "engineering",
       "tags": ["vocdoni", "pull-request", "merge-request", "code-review", "issues", "commits", "git-host"],
       "license": "AGPL-3.0-or-later",

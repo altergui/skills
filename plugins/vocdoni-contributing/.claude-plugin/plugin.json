@@ -1,6 +1,6 @@
 {
   "name": "vocdoni-contributing",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Vocdoni's rules for what the agent writes on the git host: tying each change to an issue (found, or opened before the PR), stacking an epic's PRs with gh stack, who it introduces itself as, length and structure for PR/MR descriptions, issues, reviews and commits, how to post a review as a review, and how to reply to and resolve the review threads it addresses. SessionStart and SubagentStart hooks inject the same rules into every Claude Code session and subagent, so they apply even when a PR is one step of a larger task.",
   "author": {
     "name": "Vocdoni",
