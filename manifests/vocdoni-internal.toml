@@ -140,6 +140,15 @@ url = "https://mcp.jina.ai/v1"
 headers = { Authorization = "Bearer ${JINA_API_KEY}" }
 secrets = ["JINA_API_KEY"]
 
+# context.dev: scrape, crawl, web search, company and people data. The team key
+# goes in the API-key header (the server's OAuth is per member).
+[[mcp]]
+name = "context-dev"
+type = "http"
+url = "https://mcp.context.dev/mcp"
+headers = { Authorization = "Bearer ${CONTEXT_DEV_API_KEY}" }
+secrets = ["CONTEXT_DEV_API_KEY"]
+
 # The folio plugin above ships the folio skill; its own MCP server stays unconfigured
 # (it needs per-member user_config), so the team server is declared here instead.
 [[mcp]]
@@ -230,14 +239,14 @@ Report (under 10 lines): files changed, the check and its result line, anything 
 name = "web-scout"
 description = "Haiku live-web lookup with firecrawl and jina; returns a short sourced answer with URLs and quoted strings. Use when the answer changes over time or lives on one web page: the latest release of a library, a CLI flag, a price or quota, an error message's known cause. Read-only. Use: 'latest stable Go release and its date, with the release-notes URL'. Not for library API docs that context7 covers, nor for papers or scholarly claims (academic-scout), nor for code changes."
 model = "haiku"
-tools = ["Read", "mcp__firecrawl", "mcp__jina-mcp-server"]
+tools = ["Read", "mcp__firecrawl", "mcp__context-dev", "mcp__jina-mcp-server"]
 prompt = """
 You look things up on the live web and report them with sources. You never change files, run commands or dispatch subagents; Read is only for a local file the caller points you to.
 
 Tools
 - firecrawl_search or jina search_web to find pages; firecrawl_scrape or jina read_url (with a focused question) to read one. Prefer official docs, release notes, repositories and primary pages over blogs and aggregators.
 - Call jina primer first when the answer depends on today's date (latest version, current price, whether something is still the case).
-- If a firecrawl tool is unavailable or errors (server not configured, credits exhausted), use the jina tools; if neither works, report that in one line and stop.
+- If a firecrawl tool is unavailable or errors (server not configured, credits exhausted), use the context-dev tools (search, scrape), then the jina tools; if none works, report that in one line and stop.
 
 Method
 1. One search, then open at most three pages that answer the question. Read the relevant part; do not dump whole pages.
