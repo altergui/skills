@@ -2,6 +2,8 @@
 
 ## Contents
 - Choosing the model role for a task
+- Dispatching to a target
+- Re-routing a role
 - Implementer prompt contract
 - Project constraints block
 - Report contract
@@ -12,7 +14,8 @@
 ## Choosing the model role for a task
 
 This applies the roles table in SKILL.md section 2 to a single task. The ledger's `Models:` line
-turns the model role into the Agent tool's `model` value ([models.md](models.md)).
+turns the model role into a dispatch target ([models.md](models.md#the-models-line)), dispatched
+as the next section says.
 
 | The task is… | Model role |
 |---|---|
@@ -30,6 +33,39 @@ it, not the task's original complexity:
 
 When in doubt, pick the cheaper model role and let the escalation ladder catch failures. The
 exception is security-sensitive code, which starts at the strong model.
+
+## Dispatching to a target
+
+Read the role's target from the `Models:` line and dispatch it one of two ways:
+
+| Target | `subagent_type` | `model` |
+|---|---|---|
+| `general-purpose@<alias>` | the agent type SKILL.md's roles table names for the job | `<alias>`, always: left out, the subagent inherits the session's model |
+| an agent name, such as `glm-worker` | `<name>` | omitted: a passed alias overrides the model in the agent's file |
+
+The code mapper stays read-only, so it always runs as `Explore` on an alias: the standard role's
+target when that is an alias, otherwise its fallback. The prompt contract below applies to both
+kinds of target; an agent's own instructions do not replace it.
+
+## Re-routing a role
+
+Switch a role to its fallback, without stopping the delivery, when its target:
+
+- fails with a model error (unknown model, no access, overloaded after one retry);
+- has not reported within this bound when you next look: 20 minutes for a fast-role task, 45 for
+  a standard or strong one, 90 for an audit. Do not set timers for it. Stop the agent (TaskStop)
+  and check `git status` for partial edits before you re-dispatch;
+- returns an empty or garbled report twice in a row.
+
+Then:
+
+1. Log `Model: <role> -> <fallback> (<reason>)` and make the fallback the role's target on the
+   `Models:` line.
+2. Send the same brief to the fallback. A re-route is not a fix round and does not climb the
+   escalation ladder.
+3. Run the router for that role again ([models.md](models.md#resolving-the-roles-with-the-router))
+   so it has a new fallback, and dispatch from its answer from then on. If the fallback fails too
+   and the router has nothing left, tell the owner.
 
 ## Implementer prompt contract
 

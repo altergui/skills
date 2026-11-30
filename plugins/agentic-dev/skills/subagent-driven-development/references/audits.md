@@ -11,12 +11,12 @@
 
 ## Ground rules for every audit dispatch
 
-- `model`: the auditor model from the ledger's `Models:` line ([models.md](models.md)), agent type
-  `general-purpose`. The result arrives as a notification. While it runs, touch nothing under
-  audit.
-- If the auditor model is unavailable, pick a substitute as [models.md](models.md) describes, send
-  it the same prompt and record `Audit <kind>: run on <model> (auditor model unavailable)` in the
-  ledger. Update the `Models:` line as [models.md](models.md) says.
+- Target: the auditor on the ledger's `Models:` line, dispatched as
+  [dispatch.md](dispatch.md#dispatching-to-a-target) says (an alias runs as `general-purpose`).
+  The result arrives as a notification. While it runs, touch nothing under audit.
+- If the auditor target fails, re-route it as [dispatch.md](dispatch.md#re-routing-a-role) says,
+  send the fallback the same prompt and record `Audit <kind>: run on <target> (auditor model
+  unavailable)` in the ledger.
 - Give the auditor **paths, not pastes**. It reads the spec, plan, code and diffs itself, so it audits
   what is really there and not your summary of it.
 - Say what is already decided and must not be relitigated, such as owner rulings and approved

@@ -2,93 +2,116 @@
 
 ## Contents
 - The four model roles
-- Resolving a role to a model
-- Recording the mapping
+- Resolving the roles with the router
+- The Models line
+- Resolving by hand
 - Keeping this file current
 
 The rest of the skill names **model roles**, never models, so it outlives any one model release.
-This file is the only place that maps a role to a concrete model. Resolve every role once, at the
-start of a delivery (phase 1), write the result to the ledger's `Models:` line as soon as the
-ledger exists, and dispatch from that line until the delivery ends. A fixed mapping keeps audits and reviews comparable, and it
-survives context compaction.
+The `model-router` agent maps each role to a concrete dispatch target once, at the start of a
+delivery (phase 1), and again when a role has to be re-routed. Write the result on the ledger's
+`Models:` line and dispatch from that line until the delivery ends. A fixed mapping keeps audits
+and reviews comparable, and it survives context compaction.
 
 ## The four model roles
 
-| Model role | What the model must be good at | Skill roles that use it | Default | Agent tool `model` |
+| Model role | What the model must be good at | Skill roles that use it | Default | Default target |
 |---|---|---|---|---|
-| **auditor model** | The strongest reasoning available: holding a spec, a plan and a whole-branch diff in mind at once, finding what the author missed, arguing soundness, concurrency and security. Speed and cost matter least. | Auditor and consultant | Fable 5.2 | `fable` |
-| **strong model** | Deep coding and reasoning at a moderate cost: long plans written against real code, subtle fixes, concurrency, cryptography, security paths. | Plan drafter, Hard fixer, implementers of security-sensitive tasks | Opus 5.5 | `opus` |
-| **standard model** | Reliable multi-file implementation and code reading at a low cost, following a precise brief. | Implementer, Code mapper | Sonnet 5.5 | `sonnet` |
-| **fast model** | Quick, cheap execution of fully specified edits: transcribing given code, renames, vendoring, single-file changes. | Mechanical implementer | Haiku 5.5 | `haiku` |
+| **auditor model** | The strongest reasoning available: holding a spec, a plan and a whole-branch diff in mind at once, finding what the author missed, arguing soundness, concurrency and security. Speed and cost matter least. | Auditor and consultant | Fable 5.2 | `general-purpose@fable` |
+| **strong model** | Deep coding and reasoning at a moderate cost: long plans written against real code, subtle fixes, concurrency, cryptography, security paths. | Plan drafter, Hard fixer, implementers of security-sensitive tasks | Opus 5.5 | `general-purpose@opus` |
+| **standard model** | Reliable multi-file implementation and code reading at a low cost, following a precise brief. | Implementer, Code mapper | Sonnet 5.5 | `general-purpose@sonnet` |
+| **fast model** | Quick, cheap execution of fully specified edits: transcribing given code, renames, vendoring, single-file changes. | Mechanical implementer | Haiku 5.5 | `general-purpose@haiku` |
 
 Capability order: auditor ≥ strong > standard > fast. The escalation ladder in
-[dispatch.md](dispatch.md) climbs this order, and every step below must keep it. After resolving
-all four roles, check the order: if a role ends up on a stronger model than the role above it,
-move the upper role to that model. The auditor always ends on the most capable model you have.
+[dispatch.md](dispatch.md) climbs this order, and every resolution must keep it. The auditor
+always ends on the most capable model available.
 
-The controller is the session's own model and is not resolved here.
+The controller is the session's own model and is not resolved here. Which model family may fill
+which role is in [model-catalog.md](model-catalog.md).
 
-## Resolving a role to a model
+## Resolving the roles with the router
 
-Work through these steps for each role and stop at the first one that gives an answer. If none
-applies, the Default column is the answer: steps 2 and 3 only move a role to something newer or
-stronger, and steps 4 and 5 only apply when the default cannot be used.
+Dispatch the `model-router` agent that ships with the agentic-dev plugin, as `subagent_type:
+agentic-dev:model-router` with no `model` ([dispatch.md](dispatch.md#dispatching-to-a-target)).
+It runs `scripts/model-inventory.sh` to see which gateway models, aliases and agent files exist
+right now, reads [model-catalog.md](model-catalog.md), and returns a `Models:` line with a reason
+and a fallback for every role.
 
-1. **The owner or the repo names a model.** An instruction from the owner, or a rule in the
-   repo's CLAUDE.md or CONTRIBUTING, wins over everything below.
-2. **A newer version of the default exists.** Use the newest version in the default's family
-   (Fable 5.5 once it ships replaces Fable 5.2, Opus 6 replaces Opus 5.5). Family aliases such as
-   `fable` or `opus` in Claude Code's Agent tool normally resolve to the newest version the
-   harness offers, so prefer the alias to a pinned model ID. Where the harness only takes full
-   IDs, pick the highest version in the family. Check the model list in your environment or
-   system prompt: if it names a newer version than the defaults above, that version is the
-   default now.
-3. **A newer family supersedes the default.** If the provider documents a new model as the
-   successor to the default, or as stronger in the same price band, use it for that role.
-4. **The default is not available.** The family is missing from the Agent tool's `model` values,
-   the dispatch fails with a model error, or the account has no access. Pick the available model
-   whose strengths best match the role's column above, judged by capability, not by name or
-   release date. Then:
-   - **auditor model:** use the most capable model available. If that is the controller's own
-     model, the audits still run, but they are less independent because the same model wrote
-     and audits the work. Tell the owner once, and say so in the ledger.
-   - **any other role:** never use a model weaker than the role below it. If no model fits, take
-     the next role up (auditor for strong, strong for standard, standard for fast). That costs
-     more but stays safe.
-   - Two roles may resolve to the same model. Keep the role boundaries anyway: the auditor stays
-     read-only and implementers keep their prompt contract.
-   - **no per-subagent choice:** if the harness cannot set a model for each subagent, every
-     subagent runs on the session's model. Write `Models: all=<session model> (no per-agent model
-     selection)` and apply the auditor note above.
-5. **Other providers and local models.** If the harness offers models from other providers or
-   local runtimes, map them by the same characteristics. The `pi-subagent` plugin can run tasks
-   on such models; treat them as candidates for the fast or standard role unless the owner says
-   they are stronger.
+```
+Resolve the model roles for <delivery topic>. You do not dispatch subagents and edit no file.
+Roles needed: auditor, strong, standard, fast   (on a re-route: <role>, failed because <reason>)
+Class: <bounded | architectural>   Critical code: <no | yes: cryptography or core algorithm, which>
+Controller model: <the session's model ID>
+Owner and repo rules: <quoted from the owner, CLAUDE.md or CONTRIBUTING, or "none">
+Dispatchable agent types: <every name in the Agent tool's list of agent types>
+Catalog: <skill-dir>/references/model-catalog.md
+Inventory: bash <skill-dir>/scripts/model-inventory.sh
+Current Models line: <on a re-route only>
+```
+
+Run it in phase 1, again whenever [dispatch.md](dispatch.md#re-routing-a-role) re-routes a role,
+and when the owner asks or a newer model shows up. Then:
+
+- Copy its `Models:` line into the ledger header, replacing the whole line. Until the ledger
+  exists, keep it in the status you send the owner.
+- Send the owner its table in the next status, with any `Stale:` or `Unknown:` note. A stale alias
+  and an unknown model are the owner's to fix. Agent files and environment changes take effect
+  in the next session.
+- If the only auditor is the controller's own model, the audits still run but are less
+  independent. Tell the owner once and note it in the ledger.
+
+## The Models line
+
+The ledger's `Models:` line is the single source for every dispatch. Its grammar, stated once
+here:
+
+```
+Models: <role>=<target>[ (<note>)]  <role>=<target>[ (<note>)]  ...
+```
+
+- `<role>` is `auditor`, `strong`, `standard` or `fast`. Roles are separated by two spaces, and
+  the whole line stays on one physical line.
+- `<target>` is either `general-purpose@<alias>`, where `<alias>` is `fable`, `opus`, `sonnet` or
+  `haiku`, or the name of an agent the session can dispatch, such as `glm-worker` or
+  `agentic-dev:model-router`.
+- `<note>` holds the concrete model ID when known, then `; fallback <target>`. The router always
+  writes a fallback.
+
+```
+Models: auditor=astra-auditor (claude-gpt-6.2-astra; fallback general-purpose@fable)  strong=general-purpose@opus (claude-opus-5-5[1m]; fallback general-purpose@fable)  standard=general-purpose@sonnet (claude-sonnet-5-5[1m]; fallback glm-worker)  fast=general-purpose@haiku (claude-haiku-5-5[1m]; fallback qwen-worker)
+```
+
+How each kind of target is dispatched is in [dispatch.md](dispatch.md#dispatching-to-a-target).
+A change mid-delivery, a re-route or the owner's request, gets a `Model:` log line as
+[dispatch.md](dispatch.md#re-routing-a-role) shows, and the line is updated.
+
+If the harness cannot choose a model per subagent, every subagent runs on the session's model.
+Write `Models: all=<session model> (no per-agent model selection)` and apply the auditor note
+above.
+
+## Resolving by hand
+
+Use this only when the router agent is not available: an npx install (which copies the skill but
+not the plugin's agents), a harness without plugin agents, or a router dispatch that failed. Tell
+the owner the roles were resolved without the router.
+
+1. **The owner or the repo names a model.** That wins over everything below.
+2. **Start from the Default target** in the table above.
+3. **Check the aliases.** Run `scripts/model-inventory.sh`. If its Aliases section flags an alias
+   as stale, tell the owner. The Agent tool's `model` accepts only the four aliases, so you
+   cannot pin a newer ID yourself.
+4. **The default is not available** (a model error, or the account has no access). Pick a
+   substitute the catalog places in the role's tier, newest version first. If none fits, take
+   the next role up (auditor for strong, strong for standard, standard for fast). Never use a
+   model weaker than the role below it, and never an ID the catalog does not classify.
+5. **Give every role a fallback** by the same rules, and write the line in the grammar above.
 
 Never pick an older version than the default to save money. If cost is the concern, use a
 cheaper role for the task instead.
 
-## Recording the mapping
-
-Write the resolved mapping in the ledger header as soon as `init-workspace.sh` has created the
-ledger (phase 2); until then, keep it in the status you send the owner. Use the value you will
-pass as the Agent tool's `model`, plus the concrete version when you know it. Replace the whole
-placeholder line the script writes, including its hint:
-
-```
-Models: auditor=fable (Fable 5.2)  strong=opus  standard=sonnet  fast=haiku
-```
-
-Always set the Agent tool's `model` from this line. If you leave it out, the subagent inherits
-the session's model, which is usually the most expensive one.
-
-If a role has to change mid-delivery (a model becomes unavailable, or the owner asks), log
-`Model: <role> -> <value> (<reason>)` and update the `Models:` line. An audit that ran on a
-substitute is logged as `Audit <kind>: run on <value> (auditor model unavailable)`.
-
 ## Keeping this file current
 
-The Default column is a snapshot of the best models when this file was last edited. Step 2 means
-a newer release is picked up without editing anything. When a new family replaces a default, or
-the capability order of the defaults changes, update the table so the next reader starts from the
-right place.
+The Default column is a snapshot of the best models when this file was last edited. The router
+and the alias check pick up newer versions without an edit. When a new family replaces a
+default, or the capability order of the defaults changes, update the table. Model families,
+tiers and observations belong in [model-catalog.md](model-catalog.md), not here.

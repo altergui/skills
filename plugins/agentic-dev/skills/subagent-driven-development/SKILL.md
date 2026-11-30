@@ -46,12 +46,13 @@ continue.
 
 ## 2. Roles and models
 
-This skill names **model roles**, not models, so it keeps working as new models ship.
-[references/models.md](references/models.md) maps each model role to today's default, says how
-to prefer a newer version, and how to pick a model with similar strengths when the default is
-not available. Resolve the four model roles in phase 1 and write them on the ledger's `Models:`
-line. Every dispatch then sets the Agent tool's `model` from that line, explicitly. If you leave
-`model` out, the subagent inherits the session's model, usually the most expensive one.
+This skill names **model roles**, not models, so it keeps working as new models ship. In phase 1
+the `model-router` agent that ships with this plugin resolves the four model roles from the
+models and agents available right now. Write its answer on the ledger's `Models:` line and take
+every dispatch's target from that line. [references/models.md](references/models.md) defines
+the line and the defaults, and how to resolve by hand when the router is not installed.
+[references/dispatch.md](references/dispatch.md) says how to dispatch each kind of target and
+when to re-route a role to its fallback.
 
 | Role | Model role | Agent type | Use for |
 |---|---|---|---|
@@ -63,9 +64,10 @@ line. Every dispatch then sets the Agent tool's `model` from that line, explicit
 | Mechanical implementer | fast model | general-purpose | fully specified code to transcribe, vendoring, single-file edits, renames |
 | Code mapper | standard model | Explore | read-only maps of the code with `file:line`, before designing or planning |
 
-Use a more specialised agent type when one is installed and fits the job, such as a
-language-specific reviewer or a cheaper worker for mechanical edits. Keep the same role
-boundaries.
+When the `Models:` line names an agent for a model role, that agent replaces the Agent type
+column for the role. Otherwise use a more specialised agent type when one is installed and fits
+the job, such as a language-specific reviewer or a cheaper worker for mechanical edits. Keep the
+same role boundaries.
 
 **Subagents never dispatch subagents.** Say so in every prompt, because nested delegation hides
 work from your review.
@@ -274,7 +276,7 @@ formats and the recovery procedure are in [references/ledger.md](references/ledg
 
 | File | Read it when |
 |---|---|
-| [references/models.md](references/models.md) | resolving the model roles in phase 1, or when a model is unavailable or a newer one has shipped |
+| [references/models.md](references/models.md), [references/model-catalog.md](references/model-catalog.md) | resolving the model roles in phase 1 or re-routing one, checking a model family's tier, or classifying an unknown model ID |
 | [references/audits.md](references/audits.md) | dispatching any audit or consult, or triaging its findings |
 | [references/dispatch.md](references/dispatch.md) | writing an implementer, fixer or task-reviewer prompt, or handling a report |
 | [references/ledger.md](references/ledger.md) | starting the workspace, writing rulings, or recovering after compaction |
@@ -283,4 +285,6 @@ formats and the recovery procedure are in [references/ledger.md](references/ledg
 
 Related skills: for Go repos, give reviewers and auditors [[go-code-quality]] and
 [[go-best-practices]] as their checklist. The `pi-subagent` plugin can run mechanical tasks on
-other models; treat its diffs like any implementer's diff.
+other models; treat its diffs like any implementer's diff. The `model-router` agent is a Claude
+Code plugin agent, so an npx install resolves the model roles by hand as
+[references/models.md](references/models.md) describes.

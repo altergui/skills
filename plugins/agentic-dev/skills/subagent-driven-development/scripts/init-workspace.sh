@@ -49,7 +49,7 @@ else
 Class: ${class:-<spike|bounded|architectural>}   Branch: ${branch:-<detached>}
 Repos: $root @ $base
 Budget: <dispatches> dispatches / <audits> audits   Used: 0 / 0
-Models: auditor=<value>  strong=<value>  standard=<value>  fast=<value>   (resolve with references/models.md)
+Models: auditor=<target>  strong=<target>  standard=<target>  fast=<target>   (resolve with the model-router agent, see references/models.md)
 Created: $(date +%F)
 
 ## Lifecycle

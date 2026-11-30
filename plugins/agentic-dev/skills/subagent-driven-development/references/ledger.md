@@ -43,7 +43,7 @@ Plan: docs/plans/2026-10-13-session-resume-plan.md
 Class: architectural   Branch: feat/session-resume
 Repos: ~/src/server @ 1a2b3c4, ~/src/client @ 5d6e7f8
 Budget: 25 dispatches / 3 audits   Used: 9 / 3
-Models: auditor=<value>  strong=<value>  standard=<value>  fast=<value>
+Models: auditor=general-purpose@fable (claude-fable-5-2[1m]; fallback astra-auditor)  strong=general-purpose@opus (claude-opus-5-5[1m]; fallback general-purpose@fable)  standard=glm-worker (claude-glm-5.3; fallback general-purpose@sonnet)  fast=general-purpose@haiku (claude-haiku-5-5[1m]; fallback qwen-worker)
 
 ## Lifecycle
 - [x] 1. Explore and brainstorm; class stated to the owner; model roles resolved
@@ -61,6 +61,8 @@ Owner: plan reviewed, OK to execute (2026-10-13)
 Task 1: dispatched (mechanical implementer, fast model, BASE 1a2b3c4)
 Task 1: reviewed by controller (clean)
 Task 1: complete (9f8e7d6, review clean)
+Task 2: dispatched (implementer, standard model, BASE 9f8e7d6)
+Model: standard -> glm-worker (model error: sonnet overloaded after one retry)
 Task 2: dispatched (implementer, standard model, BASE 9f8e7d6)
 Task 2: reviewed by controller (2 Important -> fix round 1)
 Task 2: fix round 1 sent (same implementer)
@@ -96,8 +98,8 @@ the rest during recovery. Add a `Plan:` header line once the plan exists, fill i
 
 1. Find the workspace: `ls .delivery/` in the repo, or search for `progress.md` files.
 2. Read `progress.md` in full. The header names the spec, the plan and the resolved models, and
-   the lifecycle shows the phase. Keep dispatching with the models on the `Models:` line. If
-   it still shows `<value>` placeholders, resolve the roles again with [models.md](models.md)
+   the lifecycle shows the phase. Keep dispatching to the targets on the `Models:` line. If
+   it still shows `<target>` placeholders, resolve the roles again with [models.md](models.md)
    before any dispatch.
 3. Check each repo's `git log --oneline <base>..HEAD` against the ledger:
    - a commit with no `complete` line means the task finished but was never reviewed, so
