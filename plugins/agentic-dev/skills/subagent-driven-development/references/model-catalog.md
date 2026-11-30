@@ -50,7 +50,7 @@ Served through the gateway as "OpenAI Codex". Only Astra has a tier from the own
 
 | Family | ID pattern | Tiers | Traits | Version order | Evidence |
 |---|---|---|---|---|---|
-| GPT Astra | `claude-gpt-<n>[.<n>]-astra` | auditor; implements only cryptography or core algorithms | context, latency, cost and tool use unknown | 6.2 > 6 | tiers owner 2026-11-30 |
+| GPT Astra | `claude-gpt-<n>[.<n>]-astra` | auditor; implements only cryptography or core algorithms | context, latency, cost and tool use unknown; `claude-gpt-6-astra` listed by the gateway but returned 404 model_not_found on dispatch | 6.2 > 6 | tiers owner 2026-11-30; 404 observed 2026-11-30 |
 | GPT Sol | `claude-gpt-<n>[.<n>]-sol` | unknown, ask the owner | unknown | 6.2 > 6.1 > 6 > 5.6 | unknown |
 | GPT Terra | `claude-gpt-<n>[.<n>]-terra` | unknown, ask the owner | unknown | 6.1 > 5.6 | unknown |
 | GPT Luna | `claude-gpt-<n>[.<n>]-luna` | unknown, ask the owner | unknown | 6 > 5.6 | unknown |

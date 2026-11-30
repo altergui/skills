@@ -37,6 +37,10 @@ A role's candidates are the targets you could dispatch now:
   Read, Grep and Glob, because it changes nothing and an auditor without Write returns its
   report in its reply for the controller to save. `(all)` covers everything. `(inherit)` means
   the controller's model.
+- On a re-route, the target the prompt reports as failed is not a candidate, and neither is any
+  other target whose model is the same ID, even though the inventory still lists it. Name the ID
+  under `Unknown:` as `failed today: <id> (<reason>)` so the owner can fix the agent file or the
+  gateway; the controller records the observation in the catalog's Traits.
 
 Classify each candidate's model by family with the catalog. A model whose family is not in the
 catalog, or whose tier is `unknown, ask the owner`, is never a candidate.

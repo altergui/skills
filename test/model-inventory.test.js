@@ -125,12 +125,28 @@ describe('model-inventory.sh', { skip: SKIP }, () => {
     assert.ok(section(out, 'Aliases').lines.includes('opus\tclaude-opus-5-5'));
   });
 
-  test('an unreachable gateway falls back to the cache within the time limit', () => {
+  test('a gateway that accepts and never answers falls back to the cache within the time limit', async () => {
     const fx = fixture();
-    const { out, ms } = run([], fx, { ANTHROPIC_BASE_URL: 'http://127.0.0.1:9', ANTHROPIC_AUTH_TOKEN: 'secret-token' });
-    assert.match(section(out, 'Gateway models').header, /\(cache dated /);
-    assert.ok(ms < 7000, `took ${ms} ms`);
-    assert.ok(!out.includes('secret-token'), 'the token was printed');
+    const refused = run([], fx, { ANTHROPIC_BASE_URL: 'http://127.0.0.1:9', ANTHROPIC_AUTH_TOKEN: 'secret-token' });
+    assert.match(section(refused.out, 'Gateway models').header, /\(cache dated /);
+    assert.ok(!refused.out.includes('secret-token'), 'the token was printed');
+
+    const server = http.createServer(() => {});
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const started = Date.now();
+      const out = await runAsync([], fx, {
+        ANTHROPIC_BASE_URL: `http://127.0.0.1:${server.address().port}`,
+        ANTHROPIC_AUTH_TOKEN: 'secret-token',
+      });
+      const ms = Date.now() - started;
+      assert.match(section(out, 'Gateway models').header, /\(cache dated /);
+      assert.ok(ms >= 4500 && ms < 7000, `took ${ms} ms`);
+      assert.ok(!out.includes('secret-token'), 'the token was printed');
+    } finally {
+      server.closeAllConnections?.();
+      server.close();
+    }
   });
 
   test('an unreachable gateway with no cache says so', () => {
