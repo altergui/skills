@@ -65,11 +65,13 @@ node bin/install.js install --dest /tmp/skills-test --dry-run
 # Author a skill with live updates into real config
 node bin/install.js install <skill> --symlink --force
 
-# node:test suite for bin/install.js (offline, temp HOME)
+# node:test suites (offline, temp HOME): installer + plugin hooks
 npm test
+node --test test/install.test.js          # single file
+node --test --test-name-pattern='symlink' test/install.test.js   # single case
 ```
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. The root job runs `npm run lint -- --offline`, `check-release.mjs` and `npm test`; the pi-subagent job runs `npm ci`, typecheck, test and build, and fails if `dist/server.mjs` differs from the rebuild.
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. The root job runs `npm run lint -- --offline`, `.github/scripts/check-release.mjs` and `npm test`; the pi-subagent job runs `npm ci`, typecheck, test and build, and fails if `dist/server.mjs` differs from the rebuild.
 
 The `pi-subagent` plugin is a real TypeScript package (see below); the other plugins are pure Markdown and have no build step. `vocdoni-ui-style` also ships static assets (CSS/TS token files, TSX components, SVG logos, WebP screenshots, HTML examples, a zero-dependency `scripts/check-style.mjs`); they are copied, never built. `agentic-dev` also ships a `hooks/hooks.json` SessionStart hook (a bash script, no build), and `vocdoni-contributing` and `vocdoni-comments` each ship one that reads its own SKILL.md body (frontmatter stripped) into every session and into each subagent except read-only and forked ones (see the matcher), so the hook never duplicates the rules. Each registers the same script for SessionStart and SubagentStart, because subagents never receive a session's SessionStart context. `test/hooks.test.js` runs every plugin's SessionStart and SubagentStart hooks and fails if its output is not valid JSON or reaches Claude Code's 10,000-character cap on hook context. Hooks are Claude Code plugin-only; `bin/install.js` copies skills, never hooks. `vocdoni-contributing` lists `vocdoni-comments` under `dependencies` in its `plugin.json`, so Claude Code installs both together; `bin/install.js` ignores that field. `agentic-dev`'s name is generic on purpose (not `vocdoni-<topic>`); `--plugin agentic-dev` resolves by exact name.
 
