@@ -14,6 +14,8 @@
 - Target: the auditor on the ledger's `Models:` line, dispatched as
   [dispatch.md](dispatch.md#dispatching-to-a-target) says (an alias runs as `general-purpose`).
   The result arrives as a notification. While it runs, touch nothing under audit.
+- If the auditor target has no Write tool, it returns the full report in its reply, and you
+  write it unchanged to the report file the prompt names.
 - If the auditor target fails, re-route it as [dispatch.md](dispatch.md#re-routing-a-role) says,
   send the fallback the same prompt and record `Audit <kind>: run on <target> (auditor model
   unavailable)` in the ledger.
@@ -21,9 +23,10 @@
   what is really there and not your summary of it.
 - Say what is already decided and must not be relitigated, such as owner rulings and approved
   spec sections. Otherwise the audit spends its effort on settled questions.
-- Audits are **read-only**. The auditor writes its report to the workspace path you give it and changes
-  no other file, makes no commits and runs nothing that alters state. Read-only commands
-  (`git log`, `grep`, running existing tests) are fine.
+- Audits are **read-only**. The auditor writes its report to the workspace path you give it, or
+  returns it for the controller to write, and changes no other file, makes no commits and runs
+  nothing that alters state. Read-only commands (`git log`, `grep`, running existing tests)
+  are fine.
 - The auditor does not dispatch subagents.
 - An owner decision is not re-argued. But if following it produces a Critical defect, the
   auditor reports that as a finding titled `Escalation:` with the evidence. You carry it to the owner
@@ -74,7 +77,8 @@ Check:
 6. Anything simpler that meets the same goals.
 7. Missing decisions an implementer would have to guess.
 
-Write the report to <workspace>/audit-spec.md:
+Write the report to <workspace>/audit-spec.md, or return it in your reply
+if you have no Write tool:
 - Verdict: APPROVE | APPROVE WITH CHANGES | REWORK
 - Findings using the F<n> block format, most severe first
 - "Verified" list: claims you checked and found correct (brief)
@@ -104,7 +108,8 @@ Produce:
 4. Global Constraints: each one is either respected by every task or the plan says why not.
 5. Merge and release section: complete, in the right order, and with owner OK points marked.
 
-Write the report to <workspace>/preflight.md:
+Write the report to <workspace>/preflight.md, or return it in your reply
+if you have no Write tool:
 - Verdict: EXECUTE | EXECUTE AFTER FIXES | REPLAN
 - The conflict table
 - Findings using the F<n> block format. Put the owning task in "Where" and give verbatim
@@ -138,7 +143,8 @@ Check:
    commits.
 6. Leftovers: TODOs, debug code, dead code, untracked generated files.
 
-Write the report to <workspace>/gate.md:
+Write the report to <workspace>/gate.md, or return it in your reply
+if you have no Write tool:
 - Verdict: MERGE | MERGE AFTER FIXES | DO NOT MERGE
 - Findings using the F<n> block format
 - A "Residual risk" paragraph: what could still go wrong after the fixes, and how we would notice

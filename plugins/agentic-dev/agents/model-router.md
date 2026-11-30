@@ -32,9 +32,11 @@ A role's candidates are the targets you could dispatch now:
   inventory's Aliases section says the alias resolves to. `(gateway default)` means the exact ID
   is not known: classify it by the alias's family and write the alias's family name, not an ID.
 - an agent name from the inventory's Agents section that is also in the dispatchable list, whose
-  `model` is a gateway ID or an alias, and whose tools cover the role. Every role needs Read,
-  Grep, Glob, Bash and Write; every role except the auditor also needs Edit. `(all)` covers
-  everything. `(inherit)` means the controller's model.
+  `model` is a gateway ID or an alias, and whose tools cover the role. The implementation roles
+  (strong, standard, fast) need Read, Grep, Glob, Bash, Write and Edit; the auditor needs only
+  Read, Grep and Glob, because it changes nothing and an auditor without Write returns its
+  report in its reply for the controller to save. `(all)` covers everything. `(inherit)` means
+  the controller's model.
 
 Classify each candidate's model by family with the catalog. A model whose family is not in the
 catalog, or whose tier is `unknown, ask the owner`, is never a candidate.
